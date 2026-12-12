@@ -26,8 +26,16 @@ L3 shows each individual order in that row and the exact order/queue position ea
 
 ---
 
-## Making the LOB
+## Making the LOB (Only Limit Orders)
 
 ### Step1: Defining exact order and message model.
 
 \***\*new order\*\***: comes with OrderID[unsigned integer64], side, integer price, quantity and order behaviour(market/limit) <br> \***\*Cancel Order\*\***: References an existing order ID to remove whatever quantity is still resting on the book.<br>
+
+### Step2: Storing the Limit Orders
+
+We store the limit orders in a 2 layer data structure.
+
+1. Layer 1 (Price levels): Two std::maps—one for bids (descending price, so highest price is first) and one for asks (ascending price, so lowest price is first).
+
+2. Layer 2 (Time / FIFO queue at each price): Each entry in the bids map holds a FIFO queue of buy orders at that price in arrival order, and each entry in the asks map holds a FIFO queue of sell orders at that price in arrival order. (Both sides use FIFO arrival order—new arrivals go to the back, and matching pulls from the front.)
